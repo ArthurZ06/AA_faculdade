@@ -1,0 +1,47 @@
+{% extends 'padaria/base.html' %}
+{% load l10n %}
+
+{% block title %}{{ produto.nome }} | Padaria{% endblock %}
+
+{% block content %}
+    <nav aria-label="Navegação estrutural" class="mb-3">
+        <a href="{% url 'home' %}" class="link-secondary">Vitrine</a>
+        <span class="text-muted">/ {{ produto.nome }}</span>
+    </nav>
+
+    <div class="row g-4 align-items-start">
+        <div class="col-12 col-md-6">
+            {% if produto.imagem %}
+                <img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}" class="img-fluid rounded w-100">
+            {% else %}
+                <div class="ratio ratio-4x3 bg-light rounded d-flex align-items-center justify-content-center text-muted" role="img" aria-label="Imagem indisponível">Sem foto disponível</div>
+            {% endif %}
+        </div>
+        <div class="col-12 col-md-6">
+            <p class="text-muted mb-1">{{ produto.categoria.nome }}</p>
+            <h1 class="mb-3">{{ produto.nome }}</h1>
+            {% if produto.destaque %}
+                <span class="badge text-bg-warning mb-3">Destaque</span>
+            {% endif %}
+            <p class="fs-4 fw-semibold">R$ {{ produto.preco|floatformat:2|localize }}</p>
+            <p class="mb-4">{{ produto.descricao|linebreaks }}</p>
+
+            {% if produto.disponivel %}
+                <form class="d-flex flex-wrap align-items-end gap-3 mb-3" method="post" action="{% url 'adicionar_ao_carrinho' produto.id %}">
+                    {% csrf_token %}
+                    <div>
+                        <label for="quantidade" class="form-label">Quantidade</label>
+                        <input id="quantidade" name="quantidade" class="form-control" type="number" min="1" value="1" style="width: 110px;">
+                    </div>
+                    <button class="btn btn-dark" type="submit">Adicionar ao carrinho</button>
+                </form>
+                <p class="text-success"><i class="bi bi-check-circle" aria-hidden="true"></i> Disponível</p>
+            {% else %}
+                <p><span class="badge text-bg-secondary">Esgotado</span></p>
+                <p class="text-muted">Este produto está indisponível no momento.</p>
+            {% endif %}
+
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary">Voltar para a vitrine</a>
+        </div>
+    </div>
+{% endblock %}

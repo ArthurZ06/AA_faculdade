@@ -1,5 +1,97 @@
 {% extends 'padaria/base.html' %}
+{% load l10n %}
 
 {% block content %}
-    <h1>Bem-vindo à Padaria</h1>
+    <section class="bg-warning-subtle border rounded p-4 p-md-5 mb-4">
+        <p class="text-uppercase fw-semibold text-muted mb-2">Feito hoje, fresquinho para você</p>
+        <h1 class="display-6 fw-bold">Pães quentinhos e fornadas do dia</h1>
+        <p class="lead mb-0">Escolha seus favoritos e veja o que acabou de sair do forno.</p>
+    </section>
+
+    {% if produtos_destaque %}
+        <section class="mb-5" aria-labelledby="titulo-destaques">
+            <h2 class="h3 mb-3" id="titulo-destaques">Destaques da casa</h2>
+            <div class="row g-3">
+                {% for produto in produtos_destaque %}
+                    <div class="col-12 col-md-6">
+                        <article class="h-100 border rounded p-3 d-flex flex-column flex-sm-row gap-3">
+                            {% if produto.imagem %}
+                                <img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}" class="rounded object-fit-cover" style="width: 120px; height: 100px;">
+                            {% else %}
+                                <div class="rounded bg-light d-flex align-items-center justify-content-center text-muted" style="width: 120px; height: 100px;" role="img" aria-label="Imagem indisponível">Sem foto</div>
+                            {% endif %}
+                            <div class="d-flex flex-column">
+                                <span class="badge text-bg-warning align-self-start mb-1">Destaque</span>
+                                <h3 class="h5 mb-1">{{ produto.nome }}</h3>
+                                <p class="text-muted small mb-2">{{ produto.categoria.nome }}</p>
+                                <p class="fw-semibold mb-2">R$ {{ produto.preco|floatformat:2|localize }}</p>
+                                <a class="btn btn-outline-dark btn-sm align-self-start mt-auto" href="{% url 'detalhe_produto' produto.id %}">Ver detalhes</a>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <section aria-labelledby="titulo-vitrine">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-3">
+            <div>
+                <h2 class="h3 mb-1" id="titulo-vitrine">Nossa vitrine</h2>
+                <p class="text-muted mb-0">Pães, bolos, salgados e cafés preparados com carinho.</p>
+            </div>
+        </div>
+
+        <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Filtrar por categoria">
+            <a class="btn btn-sm {% if not categoria_selecionada %}btn-dark{% else %}btn-outline-dark{% endif %}" href="{% url 'home' %}">Todos</a>
+            {% for categoria in categorias %}
+                <a class="btn btn-sm {% if categoria_selecionada == categoria.slug %}btn-dark{% else %}btn-outline-dark{% endif %}" href="{% url 'home' %}?categoria={{ categoria.slug }}">{{ categoria.nome }}</a>
+            {% endfor %}
+        </nav>
+
+        {% if produtos %}
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+                {% for produto in produtos %}
+                    <div class="col">
+                        <article class="card h-100">
+                            <div class="ratio ratio-4x3 bg-light">
+                                {% if produto.imagem %}
+                                    <img src="{{ produto.imagem.url }}" class="card-img-top object-fit-cover" alt="{{ produto.nome }}">
+                                {% else %}
+                                    <div class="d-flex align-items-center justify-content-center text-muted" role="img" aria-label="Imagem indisponível">Sem foto</div>
+                                {% endif %}
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <h3 class="h5 card-title">{{ produto.nome }}</h3>
+                                    {% if produto.destaque %}
+                                        <span class="badge text-bg-warning">Destaque</span>
+                                    {% endif %}
+                                </div>
+                                <p class="text-muted small mb-2">{{ produto.categoria.nome }}</p>
+                                {% if not produto.disponivel %}
+                                    <span class="badge text-bg-secondary align-self-start mb-2">Esgotado</span>
+                                {% endif %}
+                                <p class="fs-5 fw-semibold mt-auto mb-3">R$ {{ produto.preco|floatformat:2|localize }}</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% if produto.disponivel %}
+                                        <a class="btn btn-outline-dark" href="{% url 'detalhe_produto' produto.id %}">Ver detalhes</a>
+                                        <form method="post" action="{% url 'adicionar_ao_carrinho' produto.id %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="quantidade" value="1">
+                                            <button class="btn btn-dark" type="submit">Adicionar ao carrinho</button>
+                                        </form>
+                                    {% else %}
+                                        <button class="btn btn-secondary" type="button" disabled>Esgotado</button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted">Nenhum produto encontrado nesta categoria.</p>
+        {% endif %}
+    </section>
 {% endblock %}

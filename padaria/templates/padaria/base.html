@@ -22,7 +22,7 @@
                 </ul>
                 <ul class="navbar-nav align-items-lg-center">
                     <li class="nav-item">
-                        <a class="nav-link" href="#" aria-label="Carrinho">
+                        <a class="nav-link" href="{% url 'ver_carrinho' %}" aria-label="Carrinho">
                             <i class="bi bi-cart3" aria-hidden="true"></i>
                             Carrinho
                             <span class="badge text-bg-light">{{ total_itens_carrinho|default:0 }}</span>
